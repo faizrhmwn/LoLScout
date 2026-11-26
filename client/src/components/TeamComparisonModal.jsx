@@ -157,20 +157,17 @@ export default function TeamComparisonModal({
 
     relevant.forEach(m => {
       const isT1Team1 = t1Names.includes(m.team1?.name) || m.team1?.id === team1Detail.id
-      const winner = m.winner // 'team1' or 'team2' or team name
-      const score1 = Number(m.score_team1 ?? 0)
-      const score2 = Number(m.score_team2 ?? 0)
+      
+      // Field name from API: team1_score / team2_score (not score_team1 / score_team2)
+      const score1 = Number(m.team1_score ?? m.score_team1 ?? 0)
+      const score2 = Number(m.team2_score ?? m.score_team2 ?? 0)
 
-      if (winner === 'team1') {
-        if (isT1Team1) t1Wins++
-        else t2Wins++
-      } else if (winner === 'team2') {
-        if (isT1Team1) t2Wins++
-        else t1Wins++
-      } else if (score1 > score2) {
+      if (score1 > score2) {
+        // team1 side won
         if (isT1Team1) t1Wins++
         else t2Wins++
       } else if (score2 > score1) {
+        // team2 side won
         if (isT1Team1) t2Wins++
         else t1Wins++
       }
@@ -238,12 +235,46 @@ export default function TeamComparisonModal({
     }
   }, [team1Detail, team2Detail, matches])
 
-  // Calculate simulated winrates for players based on standing and seed
-  function getWinrate(standing, seed, roleIdx) {
-    const base = standing === 1 ? 78 : standing <= 3 ? 67 : standing <= 6 ? 54 : 45
-    const variance = (roleIdx * 2.3) % 5
-    return Math.min(88, Math.max(38, Math.round(base + (roleIdx % 2 === 0 ? variance : -variance))))
-  }
+  // Compute REAL team winrates from actual match history (wins / total finished matches)
+  const teamWinrates = useMemo(() => {
+    function computeWinrate(team) {
+      if (!team || !matches.length) return null
+      const tNames = [team.name, team.short_name].filter(Boolean)
+
+      let wins = 0
+      let total = 0
+
+      matches.forEach(m => {
+        const m1Name = m.team1?.name || m.team1?.short_name
+        const m2Name = m.team2?.name || m.team2?.short_name
+        const m1Id = m.team1?.id
+        const m2Id = m.team2?.id
+
+        const isT1 = tNames.includes(m1Name) || m1Id === team.id
+        const isT2 = tNames.includes(m2Name) || m2Id === team.id
+
+        if (!isT1 && !isT2) return
+
+        const score1 = Number(m.team1_score ?? 0)
+        const score2 = Number(m.team2_score ?? 0)
+
+        // Only count finished matches with valid scores
+        if (m.status !== 'finished' || (score1 === 0 && score2 === 0)) return
+
+        total++
+        if (isT1 && score1 > score2) wins++
+        else if (isT2 && score2 > score1) wins++
+      })
+
+      if (total === 0) return null
+      return { rate: Math.round((wins / total) * 100), wins, total }
+    }
+
+    return {
+      team1: computeWinrate(team1Detail),
+      team2: computeWinrate(team2Detail)
+    }
+  }, [team1Detail, team2Detail, matches])
 
   // Handle Save to Local Storage for offline review
   const handleSaveToOffline = () => {
@@ -483,15 +514,15 @@ export default function TeamComparisonModal({
             <div className="space-y-3">
               <div className="flex items-center justify-between text-xs text-slate-400 px-1">
                 <span>Roster 5 Posisi Utama Musim 2026</span>
-                <span>Foto Pemain &bull; IGN &bull; Estimasi Winrate</span>
+                <span>Foto Pemain &bull; IGN &bull; Tim Winrate (data real)</span>
               </div>
 
               <div className="space-y-2">
                 {ROLES.map((roleName, idx) => {
                   const p1 = roster1[idx]
                   const p2 = roster2[idx]
-                  const wr1 = getWinrate(team1Detail?.standing_summer || 2, 1, idx)
-                  const wr2 = getWinrate(team2Detail?.standing_summer || 2, 2, idx)
+                  const wr1 = teamWinrates.team1
+                  const wr2 = teamWinrates.team2
 
                   return (
                     <div
@@ -514,9 +545,13 @@ export default function TeamComparisonModal({
                           </div>
                           <p className="text-[11px] text-slate-400 truncate">{p1?.name || '-'}</p>
                           <div className="flex items-center gap-2 mt-1">
-                            <span className="text-[10px] font-bold text-blue-400 bg-blue-500/10 px-2 py-0.5 rounded border border-blue-500/20">
-                              WR: {wr1}%
-                            </span>
+                            {wr1 ? (
+                              <span className="text-[10px] font-bold text-blue-400 bg-blue-500/10 px-2 py-0.5 rounded border border-blue-500/20">
+                                Tim WR: {wr1.rate}% ({wr1.wins}W/{wr1.total - wr1.wins}L)
+                              </span>
+                            ) : (
+                              <span className="text-[10px] text-slate-500 italic">Data WR tidak tersedia</span>
+                            )}
                           </div>
                         </div>
                       </div>
@@ -546,9 +581,13 @@ export default function TeamComparisonModal({
                           </div>
                           <p className="text-[11px] text-slate-400 truncate">{p2?.name || '-'}</p>
                           <div className="flex items-center justify-end gap-2 mt-1">
-                            <span className="text-[10px] font-bold text-red-400 bg-red-500/10 px-2 py-0.5 rounded border border-red-500/20">
-                              WR: {wr2}%
-                            </span>
+                            {wr2 ? (
+                              <span className="text-[10px] font-bold text-red-400 bg-red-500/10 px-2 py-0.5 rounded border border-red-500/20">
+                                Tim WR: {wr2.rate}% ({wr2.wins}W/{wr2.total - wr2.wins}L)
+                              </span>
+                            ) : (
+                              <span className="text-[10px] text-slate-500 italic">Data WR tidak tersedia</span>
+                            )}
                           </div>
                         </div>
                         <PlayerPhoto ign={p2?.ign} photoUrl={p2?.photo_url} />
@@ -770,7 +809,7 @@ export default function TeamComparisonModal({
                       </div>
                       <div className="flex items-center gap-3">
                         <span className="font-black text-amber-400 text-sm">
-                          {m.score_team1 ?? 0} - {m.score_team2 ?? 0}
+                          {m.team1_score ?? m.score_team1 ?? 0} - {m.team2_score ?? m.score_team2 ?? 0}
                         </span>
                         <span className="text-[10px] text-slate-500">
                           {m.match_date ? new Date(m.match_date).toLocaleDateString() : '2026'}
