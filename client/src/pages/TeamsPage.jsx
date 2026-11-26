@@ -3,7 +3,8 @@ import React, { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../services/api'
 import TeamLogo from '../components/TeamLogo'
-import { Shield, ChevronRight, Users2 } from 'lucide-react'
+import TeamComparisonModal from '../components/TeamComparisonModal'
+import { Shield, ChevronRight, Users2, Swords } from 'lucide-react'
 
 const REGIONS = ['ALL', 'LCK', 'LPL', 'LEC', 'LCS', 'CBLOL', 'LCP']
 
@@ -11,6 +12,7 @@ export default function TeamsPage() {
   const [teams, setTeams] = useState([])
   const [selectedRegion, setSelectedRegion] = useState('ALL')
   const [loading, setLoading] = useState(true)
+  const [showCompareModal, setShowCompareModal] = useState(false)
 
   useEffect(() => {
     async function fetchTeams() {
@@ -31,7 +33,7 @@ export default function TeamsPage() {
     <div className="pb-28 pt-4 px-4 sm:px-6 max-w-6xl mx-auto space-y-4">
       {/* Top Banner Filter */}
       <div className="p-5 rounded-2xl bg-[#111827] border border-[#1e293b] space-y-4 shadow-sm">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h1 className="text-xl font-bold text-white tracking-tight">
               Pro Teams Directory 2026
@@ -40,9 +42,18 @@ export default function TeamsPage() {
               Active 5-role starting rosters across Tier-1 major regions and international circuits.
             </p>
           </div>
-          <span className="text-xs font-medium px-3 py-1 rounded-full bg-blue-500/10 text-blue-400 border border-blue-500/20 w-fit">
-            {teams.length} Teams Registered
-          </span>
+          <div className="flex items-center gap-2 flex-wrap">
+            <button
+              onClick={() => setShowCompareModal(true)}
+              className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs font-bold transition shadow-sm cursor-pointer"
+            >
+              <Swords className="w-4 h-4" />
+              <span>Bandingkan 2 Tim (H2H)</span>
+            </button>
+            <span className="text-xs font-medium px-3 py-1.5 rounded-xl bg-blue-500/10 text-blue-400 border border-blue-500/20 w-fit">
+              {teams.length} Teams Registered
+            </span>
+          </div>
         </div>
 
         {/* Region Filter Tabs */}
@@ -120,7 +131,14 @@ export default function TeamsPage() {
           ))}
         </div>
       )}
+
+      {/* Team Comparison Modal */}
+      {showCompareModal && (
+        <TeamComparisonModal
+          isOpen={showCompareModal}
+          onClose={() => setShowCompareModal(false)}
+        />
+      )}
     </div>
   )
 }
-

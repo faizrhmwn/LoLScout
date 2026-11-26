@@ -2,6 +2,7 @@
 import { useParams, Link, useNavigate } from 'react-router-dom'
 import { api } from '../services/api'
 import TeamLogo from '../components/TeamLogo'
+import TeamComparisonModal from '../components/TeamComparisonModal'
 import LoadingSpinner from '../components/LoadingSpinner'
 import { getChampIconUrl } from '../utils/championIcon'
 import {
@@ -29,6 +30,7 @@ export default function MatchDetailPage() {
   const [match, setMatch] = useState(null)
   const [loading, setLoading] = useState(true)
   const [activeGameIndex, setActiveGameIndex] = useState(0)
+  const [showCompare, setShowCompare] = useState(false)
 
   useEffect(() => {
     async function fetchDetail() {
@@ -177,6 +179,21 @@ export default function MatchDetailPage() {
             className="w-10 h-10 border border-[#2a3b52] bg-[#182232] p-0.5 rounded"
           />
         </Link>
+      </div>
+
+      {/* Compare Teams H2H Bar */}
+      <div className="bg-[#111827] border border-[#1e293b] rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shadow-sm">
+        <div className="flex items-center gap-2 text-xs text-slate-300">
+          <Swords className="w-4 h-4 text-blue-400" />
+          <span>Analisis Pertemuan Langsung: <strong>{match.team1?.short_name}</strong> vs <strong>{match.team2?.short_name}</strong></span>
+        </div>
+        <button
+          onClick={() => setShowCompare(true)}
+          className="flex items-center justify-center gap-2 px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs transition shadow-sm cursor-pointer"
+        >
+          <Swords className="w-3.5 h-3.5" />
+          <span>Bandingkan Kedua Tim (H2H & Pick/Ban)</span>
+        </button>
       </div>
 
       {isUpcoming || games.length === 0 ? (
@@ -472,6 +489,16 @@ export default function MatchDetailPage() {
             </div>
           </div>
         </div>
+      )}
+
+      {/* Team Comparison Modal */}
+      {showCompare && (
+        <TeamComparisonModal
+          isOpen={showCompare}
+          onClose={() => setShowCompare(false)}
+          initialTeam1Id={match.team1?.id || match.team1_id}
+          initialTeam2Id={match.team2?.id || match.team2_id}
+        />
       )}
     </div>
   )

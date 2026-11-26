@@ -1,5 +1,5 @@
-import React, { useState } from 'react'
-import { Shield, LogIn, LogOut, User } from 'lucide-react'
+import React, { useState, useEffect } from 'react'
+import { Shield, LogIn, LogOut, User, Wifi, WifiOff } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import ThemeToggle from './ThemeToggle'
 import { useAuth } from '../context/AuthContext'
@@ -8,6 +8,20 @@ import AuthModal from './AuthModal'
 export default function Navbar() {
   const { user, logout } = useAuth()
   const [showModal, setShowModal] = useState(false)
+  const [isOnline, setIsOnline] = useState(
+    typeof navigator !== 'undefined' ? navigator.onLine : true
+  )
+
+  useEffect(() => {
+    const handleOnline = () => setIsOnline(true)
+    const handleOffline = () => setIsOnline(false)
+    window.addEventListener('online', handleOnline)
+    window.addEventListener('offline', handleOffline)
+    return () => {
+      window.removeEventListener('online', handleOnline)
+      window.removeEventListener('offline', handleOffline)
+    }
+  }, [])
 
   const handleLogout = async () => {
     try { await logout() } catch (e) { console.error(e) }
@@ -34,12 +48,32 @@ export default function Navbar() {
             </div>
           </Link>
 
-          <div className="flex items-center gap-3 sm:gap-5">
+          <div className="flex items-center gap-2.5 sm:gap-4">
             <div className="hidden sm:flex items-center gap-5 text-xs text-slate-400">
               <Link to="/matches" className="hover:text-white transition">Schedule</Link>
               <Link to="/teams" className="hover:text-white transition">Teams</Link>
               <Link to="/favorites" className="hover:text-white transition">Watchlist</Link>
             </div>
+
+            {/* Global Network Status Indicator Badge */}
+            {isOnline ? (
+              <span
+                className="flex items-center gap-1.5 text-[10px] font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-1 rounded-full cursor-default"
+                title="Status Jaringan: Online & Terhubung ke Server"
+              >
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span className="hidden xs:inline sm:inline">Online</span>
+              </span>
+            ) : (
+              <span
+                className="flex items-center gap-1.5 text-[10px] font-semibold text-amber-300 bg-amber-500/15 border border-amber-500/30 px-2.5 py-1 rounded-full animate-pulse cursor-default"
+                title="Status Jaringan: Mode Luring (Data dari Penyimpanan Lokal)"
+              >
+                <WifiOff className="w-3 h-3 text-amber-400" />
+                <span>Offline</span>
+              </span>
+            )}
+
             <ThemeToggle />
 
             {/* Auth button */}

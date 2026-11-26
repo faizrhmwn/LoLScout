@@ -4,6 +4,7 @@ import { ThemeProvider } from './context/ThemeContext'
 import { AuthProvider } from './context/AuthContext'
 import Navbar from './components/Navbar'
 import BottomNav from './components/BottomNav'
+import NetworkStatusBanner from './components/NetworkStatusBanner'
 import HomePage from './pages/HomePage'
 import MatchesPage from './pages/MatchesPage'
 import MatchDetailPage from './pages/MatchDetailPage'
@@ -19,6 +20,7 @@ export default function App() {
       <BrowserRouter>
         <div className="min-h-screen bg-[#0b0f17] text-slate-100 flex flex-col font-sans selection:bg-amber-400 selection:text-slate-950 transition-colors duration-200">
           <Navbar />
+          <NetworkStatusBanner />
           <main className="flex-1">
             <Routes>
               <Route path="/" element={<HomePage />} />
