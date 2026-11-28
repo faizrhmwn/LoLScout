@@ -3,28 +3,24 @@ import React, { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { api } from '../services/api'
 import TeamLogo from '../components/TeamLogo'
-import { Calendar, Play, ChevronRight, Filter } from 'lucide-react'
 
 const leagues = ['ALL', 'LCK', 'LPL', 'LEC', 'LCS', 'CBLOL', 'MSI', 'WORLDS']
-const statuses = ['ALL', 'FINISHED', 'UPCOMING', 'LIVE']
 
 export default function MatchesPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const [matches, setMatches] = useState([])
 
-  // Read initial filter from URL ?league=WORLDS etc.
   const initLeague = (() => {
     const param = (searchParams.get('league') || '').toUpperCase()
     return leagues.includes(param) ? param : 'ALL'
   })()
 
   const [selectedLeague, setSelectedLeague] = useState(initLeague)
-  const [selectedStatus, setSelectedStatus] = useState('ALL')
+  const [selectedStatus] = useState('ALL')
   const [loading, setLoading] = useState(true)
   const [currentPage, setCurrentPage] = useState(1)
   const pageSize = 25
 
-  // Sync when URL param changes (e.g. navigating from MatchDetail)
   useEffect(() => {
     const param = (searchParams.get('league') || '').toUpperCase()
     if (leagues.includes(param) && param !== selectedLeague) {
@@ -58,116 +54,119 @@ export default function MatchesPage() {
     setCurrentPage(1)
     fetchMatches()
   }, [selectedStatus, selectedLeague])
+
   return (
-    <div className="pb-28 pt-4 px-4 sm:px-6 max-w-6xl mx-auto space-y-4">
-      {/* Top Banner Filter */}
-      <div className="p-5 rounded-2xl bg-[#111827] border border-[#1e293b] space-y-4 shadow-sm">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+    <div className="pb-28 pt-6 px-4 sm:px-6 max-w-[1440px] mx-auto space-y-6">
+      {/* Header & Filter Strip */}
+      <section className="sport-bar-top sport-hair-bottom pt-5 pb-4 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div>
-            <h1 className="text-xl font-bold text-white tracking-tight">
+            <h1 className="text-3xl sm:text-4xl font-display font-extrabold text-ink uppercase">
               Match Schedule & Results
             </h1>
-            <p className="text-xs text-slate-400 mt-1">
-              Tier-1 competitive archive, match picks & bans data, and official YouTube VOD links.
+            <p className="text-sm text-muted mt-1">
+              Tier-1 competitive archive, match picks and bans data, and official YouTube VOD links.
             </p>
           </div>
-          <span className="text-xs font-medium px-3 py-1 rounded-full bg-blue-500/10 text-blue-400 border border-blue-500/20 w-fit">
-            {matches.length} Matches
-          </span>
+          <div className="flex items-baseline gap-2 shrink-0">
+            <span className="sport-figure text-3xl text-ink">{matches.length}</span>
+            <span className="text-xs text-muted font-medium">Matches</span>
+          </div>
         </div>
 
-        {/* Filter Row: Region Tabs */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none pt-2 border-t border-[#1e293b]">
+        {/* League Filter Tabs */}
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none pt-3 sport-hair-top">
           {leagues.map(lg => (
             <button
               key={lg}
+              type="button"
               onClick={() => handleLeagueSelect(lg)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-medium transition cursor-pointer shrink-0 ${
+              className={`px-3 py-1.5 rounded-card text-xs font-semibold cursor-pointer shrink-0 ${
                 selectedLeague === lg
-                  ? 'bg-blue-600 text-white shadow-sm'
-                  : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
+                  ? 'bg-accent text-accent-ink'
+                  : 'text-muted hover:text-ink hover:bg-paper-2'
               }`}
             >
               {lg === 'ALL' ? 'All Leagues' : lg}
             </button>
           ))}
         </div>
-      </div>
+      </section>
 
-      {/* Match Table List */}
-      <div className="rounded-2xl bg-[#111827] border border-[#1e293b] overflow-hidden shadow-sm divide-y divide-[#1e293b]">
+      {/* Match Results Sheet */}
+      <section className="sport-bar-top sport-bar-bottom divide-y divide-rule">
         {loading ? (
           <LoadingSpinner message="Loading pro match archive..." />
         ) : matches.length === 0 ? (
-          <div className="py-16 text-center text-slate-400 text-xs">
+          <div className="py-16 text-center text-muted text-sm">
             No matches found matching the selected filter.
           </div>
         ) : (
           matches.slice((currentPage - 1) * pageSize, currentPage * pageSize).map(m => {
-            const dateStr = m.match_date ? new Date(m.match_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '2026'
+            const dateStr = m.match_date
+              ? new Date(m.match_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+              : '2026'
+            const t1Won = Number(m.team1_score) > Number(m.team2_score)
+            const t2Won = Number(m.team2_score) > Number(m.team1_score)
+
             return (
               <Link
                 key={m.id}
                 to={`/matches/${m.id}`}
-                className="match-card-item p-4 block hover:bg-[#151e2e] transition duration-150 group"
+                className="match-card-item py-4 px-2 block hover:bg-paper-2 group"
               >
-                <div className="flex items-center justify-between text-xs text-slate-400 mb-2.5">
-                  <div className="flex items-center gap-2">
-                    <span className="font-semibold text-blue-400 text-[11px]">
-                      {m.league}
-                    </span>
-                    <span>&bull;</span>
-                    <span className="text-slate-400 text-[11px] ">{m.format || 'BO3'}</span>
+                <div className="flex items-center justify-between text-xs text-muted mb-2.5">
+                  <div className="flex items-center gap-3">
+                    <span className="font-semibold text-ink">{m.league}</span>
+                    <span className="sport-mono">{m.format || 'BO3'}</span>
+                    <span className="capitalize">{m.status}</span>
                   </div>
-                  <span className="text-[11px]">{dateStr}</span>
+                  <time className="sport-mono">{dateStr}</time>
                 </div>
 
                 <div className="flex items-center justify-between gap-4">
                   {/* Team 1 */}
-                  <div className="flex items-center gap-3 flex-1 justify-end text-right">
-                    <div>
-                      <span className="font-semibold text-sm text-white group-hover:text-blue-400 transition block">
+                  <div className="flex items-center gap-3 flex-1 justify-end text-right min-w-0">
+                    <div className="min-w-0">
+                      <span className={`text-sm truncate block group-hover:underline ${t1Won ? 'font-bold text-ink' : 'font-medium text-muted'}`}>
                         {m.team1?.name}
                       </span>
-                      <span className="text-[10px] text-slate-400">{m.team1?.region}</span>
+                      <span className="text-xs text-muted">{m.team1?.region}</span>
                     </div>
-                    <div className="w-9 h-9 rounded-xl bg-[#182232] border border-[#2a3b52] p-1.5 flex items-center justify-center shrink-0">
+                    <div className="w-9 h-9 rounded-card bg-paper-2 border border-rule p-1.5 flex items-center justify-center shrink-0">
                       <TeamLogo
-                        src={m.team1?.logo_url}
                         alt={m.team1?.name}
                         shortName={m.team1?.short_name}
-                        region={m.team1?.region}
-                        className="w-full h-full object-contain"
+                        className="w-full h-full"
                       />
                     </div>
                   </div>
 
-                  {/* Score & Status */}
-                  <div className="flex flex-col items-center gap-1 shrink-0 px-2">
-                    <div className="px-3 py-1 rounded-xl bg-[#182232] border border-[#2a3b52]  font-bold text-sm text-white">
-                      {m.team1_score} : {m.team2_score}
-                    </div>
-                    <span className="text-[10px] text-slate-400 font-medium uppercase tracking-wide">
-                      {m.status}
+                  {/* Score */}
+                  <div className="px-3 py-1 bg-paper-2 border border-rule sport-mono font-semibold text-sm text-ink shrink-0 flex items-center gap-1.5">
+                    <span className={t1Won ? 'bg-accent text-accent-ink px-1.5' : ''}>
+                      {m.team1_score}
+                    </span>
+                    <span className="text-muted">:</span>
+                    <span className={t2Won ? 'bg-accent text-accent-ink px-1.5' : ''}>
+                      {m.team2_score}
                     </span>
                   </div>
 
                   {/* Team 2 */}
-                  <div className="flex items-center gap-3 flex-1">
-                    <div className="w-9 h-9 rounded-xl bg-[#182232] border border-[#2a3b52] p-1.5 flex items-center justify-center shrink-0">
+                  <div className="flex items-center gap-3 flex-1 min-w-0">
+                    <div className="w-9 h-9 rounded-card bg-paper-2 border border-rule p-1.5 flex items-center justify-center shrink-0">
                       <TeamLogo
-                        src={m.team2?.logo_url}
                         alt={m.team2?.name}
                         shortName={m.team2?.short_name}
-                        region={m.team2?.region}
-                        className="w-full h-full object-contain"
+                        className="w-full h-full"
                       />
                     </div>
-                    <div>
-                      <span className="font-semibold text-sm text-white group-hover:text-blue-400 transition block">
+                    <div className="min-w-0">
+                      <span className={`text-sm truncate block group-hover:underline ${t2Won ? 'font-bold text-ink' : 'font-medium text-muted'}`}>
                         {m.team2?.name}
                       </span>
-                      <span className="text-[10px] text-slate-400">{m.team2?.region}</span>
+                      <span className="text-xs text-muted">{m.team2?.region}</span>
                     </div>
                   </div>
                 </div>
@@ -175,35 +174,37 @@ export default function MatchesPage() {
             )
           })
         )}
-      
-        {/* Pagination Controls like Paham.ID */}
+
+        {/* Pagination Controls */}
         {!loading && matches.length > pageSize && (
-          <div className="p-4 bg-[#0d131f] border-t border-[#1e293b] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
-            <div>
+          <div className="py-4 px-2 bg-paper-2 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted">
+            <div className="sport-mono">
               Showing {(currentPage - 1) * pageSize + 1} - {Math.min(currentPage * pageSize, matches.length)} of {matches.length} matches
             </div>
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-2">
               <button
+                type="button"
                 disabled={currentPage === 1}
                 onClick={() => { setCurrentPage(p => Math.max(1, p - 1)); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-                className="px-3 py-1.5 rounded-lg bg-[#151e2e] border border-[#1e293b] text-slate-300 disabled:opacity-30 disabled:cursor-not-allowed hover:bg-slate-800 transition cursor-pointer"
+                className="sport-btn-outline px-3 py-1.5 text-xs cursor-pointer"
               >
-                &larr; Prev
+                Prev
               </button>
-              <span className="px-3 py-1.5 rounded-lg bg-blue-600/20 border border-blue-500/30 text-blue-400 font-semibold">
+              <span className="sport-mono px-3 py-1.5 rounded-card bg-paper border border-rule text-ink font-semibold">
                 Page {currentPage} of {Math.ceil(matches.length / pageSize)}
               </span>
               <button
+                type="button"
                 disabled={currentPage === Math.ceil(matches.length / pageSize)}
                 onClick={() => { setCurrentPage(p => Math.min(Math.ceil(matches.length / pageSize), p + 1)); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-                className="px-3 py-1.5 rounded-lg bg-[#151e2e] border border-[#1e293b] text-slate-300 disabled:opacity-30 disabled:cursor-not-allowed hover:bg-slate-800 transition cursor-pointer"
+                className="sport-btn-outline px-3 py-1.5 text-xs cursor-pointer"
               >
-                Next &rarr;
+                Next
               </button>
             </div>
           </div>
         )}
-      </div>
+      </section>
     </div>
   )
 }

@@ -3,7 +3,7 @@ import React, { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../services/api'
 import TeamLogo from '../components/TeamLogo'
-import { Calendar, ChevronRight, Trophy, Users, Play, Activity } from 'lucide-react'
+import { Trophy, Activity } from 'lucide-react'
 
 export default function HomePage() {
   const [matches, setMatches] = useState([])
@@ -39,41 +39,38 @@ export default function HomePage() {
     })
 
   return (
-    <div className="pb-28 pt-4 px-4 sm:px-6 max-w-6xl mx-auto space-y-5">
-      {/* Worlds 2026 Champion Celebration Banner */}
-      <div className="champion-banner relative overflow-hidden rounded-2xl bg-gradient-to-r from-blue-950/70 via-indigo-950/40 to-amber-950/30 border border-amber-500/30 p-5 shadow-lg">
-        {/* Glow Effects */}
-        <div className="absolute -top-10 -right-10 w-44 h-44 bg-blue-500/15 rounded-full blur-2xl pointer-events-none" />
-        <div className="absolute -bottom-10 -left-10 w-44 h-44 bg-amber-500/15 rounded-full blur-2xl pointer-events-none" />
-
-        <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div className="pb-28 pt-6 px-4 sm:px-6 max-w-[1440px] mx-auto space-y-8">
+      {/* Worlds 2026 Champion Band (Sport Ink Band) */}
+      <section className="champion-banner bg-ink text-paper p-5 sm:p-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
           <div className="flex items-center gap-4">
-            <div className="relative shrink-0">
-              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-[#0b0f17] border-2 border-amber-400/60 flex items-center justify-center p-2.5 shadow-md shadow-amber-500/10">
-                <img
-                  src="/logos/BLG.png"
-                  alt="Bilibili Gaming"
-                  className="w-full h-full object-contain"
-                />
-              </div>
-              <div className="absolute -top-1.5 -right-1.5 bg-gradient-to-br from-amber-400 to-amber-600 text-slate-950 p-1 rounded-full shadow-md">
-                <Trophy className="w-3.5 h-3.5" />
-              </div>
+            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-card bg-paper p-2 flex items-center justify-center shrink-0">
+              <img
+                src="/logos/BLG.png"
+                alt="Bilibili Gaming"
+                className="w-full h-full object-contain"
+              />
             </div>
 
-            <div>
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-[10px] font-bold tracking-wider px-2 py-0.5 rounded-full bg-amber-400/15 text-amber-400 border border-amber-400/30 uppercase flex items-center gap-1">
-                  <Trophy className="w-3 h-3 text-amber-400" />
-                  Worlds 2026 World Champion
+            <div className="space-y-1">
+              <div className="flex items-center gap-3 text-xs text-paper/80">
+                <span className="inline-flex items-center gap-1.5 font-semibold text-accent-ink bg-accent px-2 py-0.5 rounded-card">
+                  <Trophy className="w-3.5 h-3.5" />
+                  Worlds 2026 Champion
                 </span>
-                <span className="text-[11px] text-slate-400">November 14, 2026</span>
+                <time className="sport-mono">Nov 14, 2026</time>
               </div>
-              <h2 className="text-base sm:text-lg font-bold text-white mt-1">
-                Congratulations to <Link to="/teams/12530003-9489-4d52-81dc-23bccbbfec75" className="text-blue-400 hover:text-blue-300 hover:underline transition-colors">Bilibili Gaming</Link> on Winning Worlds 2026! 🏆
+              <h2 className="text-2xl sm:text-3xl font-display font-extrabold text-paper uppercase leading-none pt-1">
+                <Link
+                  to="/teams/12530003-9489-4d52-81dc-23bccbbfec75"
+                  className="hover:underline decoration-accent underline-offset-4"
+                >
+                  Bilibili Gaming
+                </Link>{' '}
+                Win Worlds 2026
               </h2>
-              <p className="text-xs text-slate-400 mt-0.5 max-w-xl">
-                BLG have been crowned the League of Legends 2026 World Champions after defeating Gen.G 3-1 in the Grand Finals!
+              <p className="text-sm text-paper/80 max-w-xl">
+                BLG defeated Gen.G 3-1 in the Grand Finals to claim the 2026 World Championship.
               </p>
             </div>
           </div>
@@ -81,141 +78,131 @@ export default function HomePage() {
           <div className="shrink-0 self-start sm:self-center">
             <Link
               to="/matches/a337a293-eb21-48b6-9bf5-039ccc373e82"
-              className="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs flex items-center gap-1.5 transition shadow-sm cursor-pointer"
+              className="sport-btn-volt px-4 py-2.5 text-sm inline-flex items-center gap-2 cursor-pointer"
             >
-              <Trophy className="w-3.5 h-3.5" />
+              <Trophy className="w-4 h-4" />
               <span>Final Details</span>
-              <ChevronRight className="w-3.5 h-3.5" />
             </Link>
           </div>
         </div>
-      </div>
+      </section>
 
-      {/* Overview Top Metric Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-        <div className="p-5 rounded-2xl bg-[#111827] border border-[#1e293b] md:col-span-2 flex flex-col justify-between shadow-sm">
+      {/* Overview & Figures Strip (Sport Two-Weight Rule Sheet) */}
+      <section className="sport-bar-top sport-hair-bottom grid grid-cols-1 md:grid-cols-12 divide-y md:divide-y-0 md:divide-x divide-rule">
+        <div className="md:col-span-6 py-5 md:pr-6 flex flex-col justify-between gap-4">
           <div>
-            <span className="text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
-              Season 2026 Overview
-            </span>
-            <h1 className="text-xl font-bold text-white mt-1">
+            <h1 className="text-3xl sm:text-4xl font-display font-extrabold text-ink uppercase">
               LoLScout Competitive Hub
             </h1>
-            <p className="text-xs text-slate-400 mt-1">
-              Official pro match tracker, VODs, scores, and Tier-1 team directory.
+            <p className="text-sm text-muted mt-1.5">
+              Official pro match tracker, VODs, draft records, and Tier-1 team directory.
             </p>
           </div>
 
-          <div className="flex items-center gap-3 mt-4">
+          <div className="flex items-center gap-3 flex-wrap">
             <Link
               to="/matches"
-              className="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-medium text-xs flex items-center gap-1.5 transition shadow-sm"
+              className="sport-btn-volt px-4 py-2 text-sm inline-flex items-center gap-1.5"
             >
-              <span>Schedule & Results</span>
-              <ChevronRight className="w-3.5 h-3.5" />
+              Schedule & Results
             </Link>
             <Link
               to="/teams"
-              className="px-3.5 py-2 rounded-xl bg-[#0b0f17] hover:bg-slate-800 text-slate-300 border border-[#1e293b] text-xs font-medium transition"
+              className="sport-btn-outline px-4 py-2 text-sm inline-flex items-center gap-1.5"
             >
               All {teams.length > 0 ? teams.length : 53} Teams
             </Link>
           </div>
         </div>
 
-        <div className="p-5 rounded-2xl bg-[#111827] border border-[#1e293b] flex flex-col justify-between shadow-sm">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-semibold text-slate-400 uppercase">Match Database</span>
-            <div className="w-7 h-7 rounded-lg bg-blue-500/10 text-blue-400 flex items-center justify-center">
-              <Calendar className="w-4 h-4" />
-            </div>
-          </div>
-          <div>
-            <span className="text-2xl font-bold text-white">{matches.length}</span>
-            <span className="text-xs text-slate-400 block mt-0.5">Real Pro Matches</span>
+        <div className="md:col-span-3 py-5 md:px-6 flex flex-col justify-between">
+          <span className="text-xs font-medium text-muted">Match Database</span>
+          <div className="mt-2">
+            <span className="sport-figure text-5xl text-ink block">{matches.length}</span>
+            <span className="text-xs text-muted mt-1 block">Real Pro Matches</span>
           </div>
         </div>
 
-        <div className="p-5 rounded-2xl bg-[#111827] border border-[#1e293b] flex flex-col justify-between shadow-sm">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-semibold text-slate-400 uppercase">Registered Teams</span>
-            <div className="w-7 h-7 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center">
-              <Users className="w-4 h-4" />
-            </div>
-          </div>
-          <div>
-            <span className="text-2xl font-bold text-emerald-400">{teams.length}</span>
-            <span className="text-xs text-slate-400 block mt-0.5">Major & LCP Regions</span>
+        <div className="md:col-span-3 py-5 md:pl-6 flex flex-col justify-between bg-paper-2 md:px-6">
+          <span className="text-xs font-medium text-muted">Registered Teams</span>
+          <div className="mt-2">
+            <span className="sport-figure text-5xl text-ink block">{teams.length}</span>
+            <span className="text-xs text-muted mt-1 block">Major & LCP Regions</span>
           </div>
         </div>
-      </div>
+      </section>
 
-      {/* Main Content Grid: Recent Matches & Regional Champions */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        {/* Recent Matches */}
-        <div className="lg:col-span-2 rounded-2xl bg-[#111827] border border-[#1e293b] overflow-hidden shadow-sm">
-          <div className="p-4 border-b border-[#1e293b] flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-white flex items-center gap-2">
-              <Activity className="w-4 h-4 text-blue-400" />
+      {/* Main Results Grid: Recent Matches & Regional Champions */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        {/* Recent Matches Results Sheet */}
+        <section className="lg:col-span-8">
+          <div className="pb-2.5 sport-bar-bottom flex items-center justify-between">
+            <h2 className="text-xl font-display font-extrabold text-ink uppercase flex items-center gap-2">
+              <Activity className="w-4 h-4 text-ink" />
               Recent Matches & Scores
             </h2>
-            <Link to="/matches" className="text-xs text-blue-400 hover:text-blue-300 font-medium">
-              View All &rarr;
+            <Link to="/matches" className="text-xs font-semibold text-ink hover:underline">
+              View All
             </Link>
           </div>
 
-          <div className="divide-y divide-[#1e293b]">
+          <div className="divide-y divide-rule sport-hair-bottom">
             {loading ? (
               <LoadingSpinner message="Loading 2026 competitive overview..." />
             ) : finishedMatches.map(m => {
-              const dateStr = m.match_date ? new Date(m.match_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '2026'
+              const dateStr = m.match_date
+                ? new Date(m.match_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+                : '2026'
+              const t1Won = Number(m.team1_score) > Number(m.team2_score)
+              const t2Won = Number(m.team2_score) > Number(m.team1_score)
+
               return (
                 <Link
                   key={m.id}
                   to={`/matches/${m.id}`}
-                  className="p-4 block hover:bg-[#151e2e] transition group"
+                  className="py-3.5 px-2 block hover:bg-paper-2 group"
                 >
-                  <div className="flex items-center justify-between text-xs text-slate-400 mb-2">
-                    <span className="font-semibold text-blue-400 text-[11px]">
-                      {m.league} &bull; {m.format || 'BO3'}
-                    </span>
-                    <span className="text-[11px]">{dateStr}</span>
+                  <div className="flex items-center justify-between text-xs text-muted mb-2">
+                    <div className="flex items-center gap-2">
+                      <span className="font-semibold text-ink">{m.league}</span>
+                      <span className="sport-mono">{m.format || 'BO3'}</span>
+                    </div>
+                    <time className="sport-mono">{dateStr}</time>
                   </div>
 
                   <div className="flex items-center justify-between gap-3">
-                    {/* Team 1 */}
-                    <div className="flex items-center gap-2.5 flex-1 justify-end text-right">
-                      <span className="font-semibold text-sm text-white group-hover:text-blue-400 transition">
+                    <div className="flex items-center gap-2.5 flex-1 justify-end text-right min-w-0">
+                      <span className={`text-sm truncate ${t1Won ? 'font-bold text-ink' : 'font-medium text-muted'} group-hover:underline`}>
                         {m.team1?.name}
                       </span>
-                      <div className="w-8 h-8 rounded-lg bg-[#182232] border border-[#2a3b52] p-1 flex items-center justify-center shrink-0">
+                      <div className="w-8 h-8 rounded-card bg-paper-2 border border-rule p-1 flex items-center justify-center shrink-0">
                         <TeamLogo
-                          src={m.team1?.logo_url}
                           alt={m.team1?.name}
                           shortName={m.team1?.short_name}
-                          region={m.team1?.region}
-                          className="w-full h-full object-contain"
+                          className="w-full h-full"
                         />
                       </div>
                     </div>
 
-                    {/* Score */}
-                    <div className="px-3 py-1 rounded-lg bg-[#182232] border border-[#2a3b52]  font-bold text-sm text-white shrink-0">
-                      {m.team1_score} : {m.team2_score}
+                    <div className="px-2.5 py-1 bg-paper-2 border border-rule sport-mono font-semibold text-sm text-ink shrink-0 flex items-center gap-1">
+                      <span className={t1Won ? 'bg-accent text-accent-ink px-1' : ''}>
+                        {m.team1_score}
+                      </span>
+                      <span className="text-muted">:</span>
+                      <span className={t2Won ? 'bg-accent text-accent-ink px-1' : ''}>
+                        {m.team2_score}
+                      </span>
                     </div>
 
-                    {/* Team 2 */}
-                    <div className="flex items-center gap-2.5 flex-1">
-                      <div className="w-8 h-8 rounded-lg bg-[#182232] border border-[#2a3b52] p-1 flex items-center justify-center shrink-0">
+                    <div className="flex items-center gap-2.5 flex-1 min-w-0">
+                      <div className="w-8 h-8 rounded-card bg-paper-2 border border-rule p-1 flex items-center justify-center shrink-0">
                         <TeamLogo
-                          src={m.team2?.logo_url}
                           alt={m.team2?.name}
                           shortName={m.team2?.short_name}
-                          region={m.team2?.region}
-                          className="w-full h-full object-contain"
+                          className="w-full h-full"
                         />
                       </div>
-                      <span className="font-semibold text-sm text-white group-hover:text-blue-400 transition">
+                      <span className={`text-sm truncate ${t2Won ? 'font-bold text-ink' : 'font-medium text-muted'} group-hover:underline`}>
                         {m.team2?.name}
                       </span>
                     </div>
@@ -224,54 +211,51 @@ export default function HomePage() {
               )
             })}
           </div>
-        </div>
+        </section>
 
         {/* Top Regional Seeds / Champions */}
-        <div className="rounded-2xl bg-[#111827] border border-[#1e293b] overflow-hidden shadow-sm">
-          <div className="p-4 border-b border-[#1e293b] flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-white flex items-center gap-2">
-              <Trophy className="w-4 h-4 text-amber-400" />
+        <section className="lg:col-span-4">
+          <div className="pb-2.5 sport-bar-bottom flex items-center justify-between">
+            <h2 className="text-xl font-display font-extrabold text-ink uppercase flex items-center gap-2">
+              <Trophy className="w-4 h-4 text-ink" />
               Regional #1 Seeds
             </h2>
-            <Link to="/teams" className="text-xs text-blue-400 hover:text-blue-300 font-medium">
-              All Teams &rarr;
+            <Link to="/teams" className="text-xs font-semibold text-ink hover:underline">
+              All Teams
             </Link>
           </div>
 
-          <div className="divide-y divide-[#1e293b]">
+          <div className="divide-y divide-rule sport-hair-bottom">
             {summerChampions.map(t => (
               <Link
                 key={t.id}
                 to={`/teams/${t.id}`}
-                className="p-3.5 flex items-center justify-between hover:bg-[#151e2e] transition group"
+                className="py-3 px-2 flex items-center justify-between hover:bg-paper-2 group"
               >
-                <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-lg bg-[#182232] border border-[#2a3b52] p-1 flex items-center justify-center shrink-0 group-hover:border-blue-500/50 transition">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-9 h-9 rounded-card bg-paper-2 border border-rule p-1 flex items-center justify-center shrink-0">
                     <TeamLogo
-                      src={t.logo_url}
                       alt={t.name}
                       shortName={t.short_name}
-                      region={t.region}
-                      className="w-full h-full object-contain"
+                      className="w-full h-full"
                     />
                   </div>
-                  <div>
-                    <h3 className="font-semibold text-xs text-white group-hover:text-blue-400 transition">
+                  <div className="min-w-0">
+                    <h3 className="font-display font-bold text-base text-ink group-hover:underline truncate">
                       {t.name}
                     </h3>
-                    <span className="text-[10px] text-slate-400">{t.region} Circuit 2026</span>
+                    <span className="text-xs text-muted block">{t.region} Circuit 2026</span>
                   </div>
                 </div>
 
-                <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-400/10 text-amber-400 border border-amber-400/20">
+                <span className="sport-mono text-xs font-semibold px-2 py-0.5 rounded-card bg-accent text-accent-ink shrink-0">
                   Seed #1
                 </span>
               </Link>
             ))}
           </div>
-        </div>
+        </section>
       </div>
     </div>
   )
 }
-

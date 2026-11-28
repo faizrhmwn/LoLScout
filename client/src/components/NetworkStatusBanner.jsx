@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { Wifi, WifiOff, Database, CheckCircle2 } from 'lucide-react'
+import { WifiOff, Database, CheckCircle2 } from 'lucide-react'
 import { offlineStorage } from '../services/offlineStorage'
 
 export default function NetworkStatusBanner() {
@@ -26,7 +26,6 @@ export default function NetworkStatusBanner() {
     window.addEventListener('online', handleOnline)
     window.addEventListener('offline', handleOffline)
 
-    // Initial check
     if (!navigator.onLine) {
       setStats(offlineStorage.getStats())
     }
@@ -41,30 +40,34 @@ export default function NetworkStatusBanner() {
 
   if (showReconnected) {
     return (
-      <div className="bg-emerald-600 text-white text-xs px-4 py-2 flex items-center justify-center gap-2 shadow-sm transition-all duration-300">
-        <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-        <span className="font-semibold">Koneksi Kembali Online</span>
-        <span className="text-emerald-100 hidden sm:inline">&bull; Data tersinkronisasi otomatis dengan server</span>
+      <div
+        role="status"
+        className="bg-paper-2 text-ink border-b border-rule text-xs px-4 py-2 flex items-center justify-center gap-2"
+      >
+        <CheckCircle2 className="w-3.5 h-3.5 text-success shrink-0" />
+        <span className="font-semibold">Koneksi kembali online.</span>
+        <span className="text-muted hidden sm:inline">Data tersinkronisasi otomatis dengan server.</span>
       </div>
     )
   }
 
   return (
-    <div className="bg-gradient-to-r from-amber-600 to-amber-700 text-white text-xs px-4 py-2 flex items-center justify-between gap-3 shadow-md border-b border-amber-500/30">
+    <div
+      role="status"
+      className="bg-accent text-accent-ink text-xs px-4 py-2 flex items-center justify-between gap-3 border-b-2 border-rule-2"
+    >
       <div className="flex items-center gap-2">
-        <WifiOff className="w-4 h-4 shrink-0 animate-pulse text-amber-200" />
+        <WifiOff className="w-4 h-4 shrink-0" />
         <div>
-          <span className="font-bold tracking-wide">Mode Offline (Luring) Aktif</span>
-          <span className="text-amber-100 ml-2 hidden sm:inline">
-            Peramban tetap utuh — Data jadwal, draft, roster & analisis dimuat dari penyimpanan lokal.
+          <span className="font-bold">Mode Offline (Luring) Aktif.</span>
+          <span className="ml-2 hidden sm:inline">
+            Jadwal, draft, roster, dan analisis dimuat dari penyimpanan lokal ({stats.matchCount} match, {stats.teamCount} tim).
           </span>
         </div>
       </div>
-      <div className="flex items-center gap-2 shrink-0 bg-amber-800/60 px-2.5 py-1 rounded-lg border border-amber-400/20 text-[11px]">
-        <Database className="w-3 h-3 text-amber-200" />
-        <span className="font-medium text-amber-100">
-          Cache Lokal Aktif
-        </span>
+      <div className="flex items-center gap-1.5 shrink-0 bg-paper text-ink px-2.5 py-1 rounded-card border border-rule-2 text-xs font-medium">
+        <Database className="w-3 h-3" />
+        <span>Cache Lokal</span>
       </div>
     </div>
   )

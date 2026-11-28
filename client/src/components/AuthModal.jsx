@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext'
 
 export default function AuthModal({ onClose }) {
   const { login, register } = useAuth()
-  const [mode, setMode] = useState('login') // 'login' | 'register'
+  const [mode, setMode] = useState('login')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
@@ -29,67 +29,76 @@ export default function AuthModal({ onClose }) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-in fade-in duration-150">
-      <div className="relative w-full max-w-sm bg-[#0d1117] border border-slate-700 rounded-2xl shadow-2xl p-6">
-        {/* Close Button */}
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="auth-modal-title"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/70"
+    >
+      <div className="relative w-full max-w-sm bg-paper border-2 border-rule-2 p-6">
         <button
+          type="button"
           onClick={onClose}
-          className="absolute top-4 right-4 text-slate-400 hover:text-white transition-colors"
+          aria-label="Close"
+          className="absolute top-4 right-4 text-muted hover:text-ink p-1 cursor-pointer"
         >
           <X className="w-5 h-5" />
         </button>
 
-        {/* Header */}
-        <div className="flex items-center gap-3 mb-6">
-          <div className="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center">
-            <Shield className="w-5 h-5 text-amber-400" />
+        <div className="flex items-center gap-3 mb-6 pb-4 sport-hair-bottom">
+          <div className="w-10 h-10 rounded-card bg-ink text-paper flex items-center justify-center shrink-0">
+            <Shield className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-lg font-bold text-white">
+            <h2 id="auth-modal-title" className="text-xl font-display font-extrabold text-ink uppercase">
               {mode === 'login' ? 'Sign In' : 'Create Account'}
             </h2>
-            <p className="text-xs text-slate-400">
-              {mode === 'login' ? 'Access your personal watchlist' : 'Instant access to your personal watchlist'}
+            <p className="text-xs text-muted mt-0.5">
+              {mode === 'login' ? 'Access your personal watchlist' : 'Create an account for your watchlist'}
             </p>
           </div>
         </div>
 
-        {/* Error */}
         {error && (
-          <div className="mb-4 p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 text-xs">
+          <div role="alert" className="mb-4 p-3 rounded-card bg-paper-2 border border-error text-error text-xs font-medium">
             {error}
           </div>
         )}
 
-        {/* Form */}
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-medium text-slate-400 mb-1.5">Email</label>
+            <label htmlFor="auth-email" className="block text-xs font-medium text-muted mb-1.5">
+              Email
+            </label>
             <div className="relative">
-              <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+              <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted" />
               <input
+                id="auth-email"
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
                 required
-                className="w-full bg-slate-800/50 border border-slate-700 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/20 transition-colors"
+                className="w-full h-10 bg-paper-2 border border-rule rounded-card pl-10 pr-4 text-sm text-ink placeholder:text-muted focus:outline-none focus:border-focus"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-400 mb-1.5">Password</label>
+            <label htmlFor="auth-password" className="block text-xs font-medium text-muted mb-1.5">
+              Password
+            </label>
             <div className="relative">
-              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted" />
               <input
+                id="auth-password"
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder={mode === 'register' ? 'Min. 6 characters' : '••••••••'}
                 required
                 minLength={6}
-                className="w-full bg-slate-800/50 border border-slate-700 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/20 transition-colors"
+                className="w-full h-10 bg-paper-2 border border-rule rounded-card pl-10 pr-4 text-sm text-ink placeholder:text-muted focus:outline-none focus:border-focus"
               />
             </div>
           </div>
@@ -97,10 +106,10 @@ export default function AuthModal({ onClose }) {
           <button
             type="submit"
             disabled={loading}
-            className="w-full flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-400 disabled:bg-amber-500/50 text-slate-900 font-semibold rounded-xl py-2.5 text-sm transition-colors cursor-pointer"
+            className="sport-btn-volt w-full h-10 flex items-center justify-center gap-2 text-sm cursor-pointer"
           >
             {loading ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
+              <Loader2 className="w-4 h-4 animate-spin motion-reduce:animate-none" />
             ) : mode === 'login' ? (
               <><LogIn className="w-4 h-4" /> Sign In</>
             ) : (
@@ -109,14 +118,13 @@ export default function AuthModal({ onClose }) {
           </button>
         </form>
 
-        {/* Switch mode */}
-        <p className="text-center text-xs text-slate-500 mt-5">
+        <p className="text-center text-xs text-muted mt-5">
           {mode === 'login' ? (
-            <>Don't have an account?{' '}
+            <>Don’t have an account?{' '}
               <button
                 type="button"
                 onClick={() => { setMode('register'); setError('') }}
-                className="text-amber-400 hover:text-amber-300 font-medium transition-colors"
+                className="text-ink hover:underline font-semibold cursor-pointer"
               >
                 Register
               </button>
@@ -126,7 +134,7 @@ export default function AuthModal({ onClose }) {
               <button
                 type="button"
                 onClick={() => { setMode('login'); setError('') }}
-                className="text-amber-400 hover:text-amber-300 font-medium transition-colors"
+                className="text-ink hover:underline font-semibold cursor-pointer"
               >
                 Sign In
               </button>

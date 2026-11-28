@@ -13,21 +13,18 @@ export default function ThemeToggle({ className = '', showLabel = false }) {
       aria-label={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
       title={isDark ? 'Light Mode' : 'Dark Mode'}
       className={`
-        relative inline-flex items-center gap-2 p-2 rounded-xl transition-all duration-200 cursor-pointer select-none shadow-sm
-        ${isDark
-          ? 'border border-[#1e293b] hover:border-cyan-500/40 bg-[#111827] hover:bg-[#151e2e] text-slate-300 hover:text-cyan-400'
-          : 'border border-slate-200 hover:border-sky-400 bg-white hover:bg-sky-50 text-slate-600 hover:text-sky-600'
-        }
+        inline-flex items-center gap-2 p-2 rounded-card cursor-pointer select-none
+        border border-rule bg-paper-2 hover:bg-paper-3 text-ink
         ${className}
       `}
     >
-      <div className="relative w-4 h-4 flex items-center justify-center">
+      <span className="w-4 h-4 flex items-center justify-center">
         {isDark ? (
-          <Moon className="w-4 h-4 text-cyan-400 transition-transform duration-300 rotate-0" />
+          <Moon className="w-4 h-4 text-ink" />
         ) : (
-          <Sun className="w-4 h-4 text-amber-500 transition-transform duration-300 rotate-0" />
+          <Sun className="w-4 h-4 text-ink" />
         )}
-      </div>
+      </span>
 
       {showLabel && (
         <span className="text-xs font-medium">
